@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh Giá Tư Thế 3D AI (Optimized)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .hidden {
+            display: none !important;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 20px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            pointer-events: all;
+            width: 16px;
+            height: 16px;
+            -webkit-appearance: none;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 min-h-screen text-slate-200 font-sans p-4 lg:p-8">
+
+    <header class="max-w-[100rem] mx-auto flex justify-between items-center mb-8 pb-4 border-b border-slate-700/50">
+        <div>
+            <h1
+                class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 tracking-tight">
+                AI Phân Tích Tư Thế 3D <span
+                    class="text-xs align-top px-2 py-0.5 bg-indigo-500/20 text-indigo-400 rounded-full ml-1">V2
+                    Optimized</span>
+            </h1>
+            <p class="text-slate-400 mt-1 text-sm">Hệ thống phân tích chuyển động (Kabsch Alignment + Preprocessing)</p>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="/status/{{ job_id }}" class="text-slate-400 hover:text-white text-sm transition">Xem bản gốc</a>
+            <a href="/"
+                class="bg-slate-800 hover:bg-slate-700 border border-slate-600 shadow-lg text-slate-200 font-bold py-2 px-6 rounded-lg transition transform hover:-translate-y-0.5 text-sm">
+                Tạo Lượt Mới
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-[100rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- CỘT TRÁI: VIDEO PREVIEWS -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+            <div class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700">
+                <h2 class="text-xl font-bold mb-4 text-slate-200 flex items-center">
+                    <span
+                        class="bg-indigo-500/20 text-indigo-400 px-2.5 py-1 rounded-md text-xs font-mono mr-3">1</span>
+                    Video Tham Chiếu
+                </h2>
+                <div class="space-y-4">
+                    <div class="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden">
+                        <video id="ref-video" src="{{ ref_url }}#t=0.001" controls
+                            class="w-full aspect-video object-cover bg-black"></video>
+                    </div>
+                </div>
+            </div>
+
+            {% if output_video %}
+            <div class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700">
+                <h2 class="text-xl font-bold mb-4 text-slate-200 flex items-center">
+                    <span class="bg-cyan-500/20 text-cyan-400 px-2.5 py-1 rounded-md text-xs font-mono mr-3">2</span>
+                    Video Đã Xử Lý
+                </h2>
+                <div class="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden">
+                    <video id="exam-video" src="{{ output_video }}" controls
+                        class="w-full aspect-video object-cover bg-black"></video>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- CỘT PHẢI: 3D VIEW & CONTROLS -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+
+            <div
+                class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700 relative overflow-hidden flex flex-col h-full min-h-[700px]">
+                <div
+                    class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500">
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                    <h2 class="text-xl font-bold text-slate-200 flex items-center">
+                        <span class="bg-purple-500/20 px-2.5 py-1 rounded-md text-xs font-mono text-purple-400 mr-3">3D
+                            View</span>
+                        Phân Tích Khớp & Căn Chỉnh Kabsch
+                    </h2>
+
+                    <div class="flex items-center space-x-3 mt-4 sm:mt-0">
+                        <div
+                            class="flex items-center space-x-2 bg-slate-900/50 px-3 py-1.5 rounded-lg border border-slate-700 text-[10px] font-bold uppercase tracking-wider">
+                            <span class="flex items-center text-indigo-400">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500 mr-1.5"></span>Mẫu
+                            </span>
+                            <span class="text-slate-600">|</span>
+                            <span class="flex items-center text-white">
+                                <span class="w-2 h-2 rounded-full bg-slate-200 mr-1.5"></span>Dữ liệu gốc
+                            </span>
+                            <span class="text-slate-600">|</span>
+                            <span class="flex items-center text-cyan-400">
+                                <span class="w-2 h-2 rounded-full bg-cyan-400 mr-1.5"></span>Đã căn chỉnh
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Container -->
+                <div id="pose-container"
+                    class="flex-grow w-full relative rounded-xl border border-slate-700/80 overflow-hidden bg-slate-950 shadow-inner">
+                    <div id="loading-overlay"
+                        class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm transition-opacity duration-500">
+                        <div
+                            class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4">
+                        </div>
+                        <p id="loading-text" class="text-slate-400 font-medium">Đang tải dữ liệu 3D...</p>
+                        <div class="w-64 h-1.5 bg-slate-800 rounded-full mt-4 overflow-hidden">
+                            <div id="loading-progress" class="h-full bg-indigo-500 w-0 transition-all"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playback Controls -->
+                <div class="mt-6 bg-slate-900/80 p-5 rounded-2xl border border-slate-700 backdrop-blur-md">
+                    <div class="flex flex-col gap-4">
+                        <!-- Timeline Slider -->
+                        <div class="flex items-center space-x-4">
+                            <span id="current-frame-lbl" class="text-xs font-mono text-slate-500 w-12">0:00</span>
+                            <div class="relative flex-grow h-6 flex items-center">
+                                <input type="range" id="frame-slider" min="0" max="100" value="0"
+                                    class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                                <div id="slider-fill"
+                                    class="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 bg-indigo-500 rounded-lg pointer-events-none"
+                                    style="width: 0%"></div>
+                            </div>
+                            <span id="total-frame-lbl"
+                                class="text-xs font-mono text-slate-500 w-12 text-right">0:00</span>
+                        </div>
+
+                        <!-- Buttons Row -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <button id="btn-prev"
+                                    class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M8.445 14.832A1 1 0 0010 14V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
+                                        <path
+                                            d="M16.445 14.832A1 1 0 0018 14V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
+                                    </svg>
+                                </button>
+                                <button id="btn-play-pause"
+                                    class="w-12 h-12 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-lg transition transform active:scale-95">
+                                    <svg id="play-icon" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                    <svg id="pause-icon" class="hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5 0a1 1 0 012 0v4a1 1 0 11-2 0V8z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                                <button id="btn-next"
+                                    class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path
+                                            d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4z" />
+                                        <path
+                                            d="M12.555 5.168A1 1 0 0011 6v8a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center space-x-6">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-[10px] font-bold text-slate-500 uppercase">Tốc độ</span>
+                                    <select id="speed-select"
+                                        class="bg-slate-800 border border-slate-700 text-xs rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 outline-none">
+                                        <option value="0.25">0.25x</option>
+                                        <option value="0.5">0.5x</option>
+                                        <option value="1" selected>1.0x</option>
+                                        <option value="1.5">1.5x</option>
+                                        <option value="2">2.0x</option>
+                                    </select>
+                                </div>
+                                <div class="h-6 w-px bg-slate-700"></div>
+                                <div class="flex items-center space-x-4">
+                                    <label class="flex items-center space-x-2 cursor-pointer group">
+                                        <input type="checkbox" id="show-heatmap" checked
+                                            class="form-checkbox text-indigo-500 rounded bg-slate-800 border-slate-600 focus:ring-indigo-500/50">
+                                        <span
+                                            class="text-xs font-semibold text-slate-400 group-hover:text-slate-200 transition">Heatmap
+                                            Lỗi</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer group">
+                                        <input type="checkbox" id="show-raw"
+                                            class="form-checkbox text-slate-400 rounded bg-slate-800 border-slate-600 focus:ring-slate-500/50">
+                                        <span
+                                            class="text-xs font-semibold text-slate-400 group-hover:text-slate-200 transition">Pose
+                                            Gốc</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div id="heatmap-legend"
+                    class="mt-4 flex justify-center items-center space-x-6 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                    <div class="flex items-center"><span class="w-3 h-1.5 bg-green-500 rounded-sm mr-2"></span> Chính
+                        xác (<5°)< /div>
+                            <div class="flex items-center"><span class="w-3 h-1.5 bg-yellow-500 rounded-sm mr-2"></span>
+                                Sai lệch (5-15°)</div>
+                            <div class="flex items-center"><span class="w-3 h-1.5 bg-red-500 rounded-sm mr-2"></span>
+                                Cảnh báo (>15°)</div>
+                    </div>
+                </div>
+
+            </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        /**
+         * MATH UTILS: KABSCH ALIGNMENT (SVD)
+         */
+        const MathUtils = {
+            // Simple 3x3 Matrix SVD implementation (Jacobi rotation based)
+            svd3x3(A) {
+                let U = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+                let V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+                let S = [0, 0, 0];
+                let AtA = this.matmul(this.transpose(A), A);
+
+                // Eigen decomposition of AtA to get V and S^2
+                // For 3x3, we use a few Jacobi sweeps
+                let B = JSON.parse(JSON.stringify(AtA));
+                for (let sweep = 0; sweep < 10; sweep++) {
+                    for (let i = 0; i < 2; i++) {
+                        for (let j = i + 1; j < 3; j++) {
+                            let off = Math.abs(B[i][j]);
+                            if (off < 1e-15) continue;
+                            let phi = 0.5 * Math.atan2(2 * B[i][j], B[i][i] - B[j][j]);
+                            let c = Math.cos(phi), s = Math.sin(phi);
+                            // Rotate B
+                            let Bii = B[i][i], Bjj = B[j][j], Bij = B[i][j];
+                            B[i][i] = c * c * Bii + s * s * Bjj + 2 * c * s * Bij;
+                            B[j][j] = s * s * Bii + c * c * Bjj - 2 * c * s * Bij;
+                            B[i][j] = B[j][i] = 0;
+                            // Rotate V
+                            for (let k = 0; k < 3; k++) {
+                                let Vi = V[k][i], Vj = V[k][j];
+                                V[k][i] = c * Vi + s * Vj;
+                                V[k][j] = -s * Vi + c * Vj;
+                            }
+                        }
+                    }
+                }
+                S = [Math.sqrt(Math.max(0, B[0][0])), Math.sqrt(Math.max(0, B[1][1])), Math.sqrt(Math.max(0, B[2][2]))];
+
+                // U = A * V * inv(S)
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        let sum = 0;
+                        for (let k = 0; k < 3; k++) sum += A[i][k] * V[k][j];
+                        U[i][j] = S[j] > 1e-10 ? sum / S[j] : 0;
+                    }
+                }
+                return { U, S, V };
+            },
+
+            transpose(M) {
+                return M[0].map((_, i) => M.map(row => row[i]));
+            },
+
+            matmul(A, B) {
+                return A.map(row => B[0].map((_, i) => row.reduce((sum, cell, j) => sum + cell * B[j][i], 0)));
+            },
+
+            kabsch(P, Q) {
+                // Center P and Q
+                let pMean = [0, 0, 0], qMean = [0, 0, 0];
+                const n = P.length;
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < 3; j++) { pMean[j] += P[i][j]; qMean[j] += Q[i][j]; }
+                }
+                pMean = pMean.map(v => v / n); qMean = qMean.map(v => v / n);
+
+                let pC = P.map(v => [v[0] - pMean[0], v[1] - pMean[1], v[2] - pMean[2]]);
+                let qC = Q.map(v => [v[0] - qMean[0], v[1] - qMean[1], v[2] - qMean[2]]);
+
+                // Covariance H = pC^T * qC
+                let H = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        for (let k = 0; k < 3; k++) H[j][k] += pC[i][j] * qC[i][k];
+                    }
+                }
+
+                // SVD of H
+                const { U, V } = this.svd3x3(H);
+
+                // Rotation R = V * U^T
+                let R = this.matmul(V, this.transpose(U));
+
+                // check for reflection
+                if (this.det3x3(R) < 0) {
+                    V[0][2] = -V[0][2]; V[1][2] = -V[1][2]; V[2][2] = -V[2][2];
+                    R = this.matmul(V, this.transpose(U));
+                }
+
+                return { R, pMean, qMean };
+            },
+
+            det3x3(m) {
+                return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+            }
+        };
+
+        /**
+         * APP LOGIC
+         */
+        let scene, camera, renderer, controls;
+        let refSkeleton, examSkeleton, rawSkeleton;
+        let animData = { ref: null, exam: null, aligned: null, errors: null, count: 0 };
+        let playback = { frame: 0, playing: true, speed: 1.0, lastTime: 0 };
+        let isLightModel = false;
+
+        const rtmLinks = [
+            [15, 13], [13, 11], [16, 14], [14, 12], [11, 12], [5, 11], [6, 12], [5, 6], [5, 7], [6, 8], [7, 9], [8, 10], [1, 2], [0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [15, 17], [15, 18], [15, 19], [16, 20], [16, 21], [16, 22]
+        ];
+        const mpLinks = [
+            [11, 13], [13, 15], [15, 17], [15, 19], [15, 21], [12, 14], [14, 16], [16, 18], [16, 20], [16, 22], [11, 12], [23, 24], [11, 23], [12, 24], [23, 25], [25, 27], [27, 29], [29, 31], [24, 26], [26, 28], [28, 30], [30, 32], [0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6]
+        ];
+
+        function createSkeleton(color, links) {
+            const group = new THREE.Group();
+            const segments = [];
+            for (const link of links) {
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+                const mat = new THREE.LineBasicMaterial({ color, linewidth: 2, transparent: true, opacity: 0.8 });
+                const line = new THREE.Line(geo, mat);
+                group.add(line);
+                segments.push({ line, link });
+            }
+            scene.add(group);
+            return { group, segments };
+        }
+
+        async function init() {
+            // Setup Three
+            const container = document.getElementById('pose-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x020617);
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 1.2, 3.5);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.set(0, 0.8, 0);
+
+            scene.add(new THREE.GridHelper(10, 20, 0x1e293b, 0x0f172a));
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+            // Fetch Data
+            try {
+                const res = await fetch('/api/results/{{ job_id }}');
+                const data = await res.json();
+                const refRaw = data.ref || [];
+                const examRaw = data.exam_raw || [];
+                animData.count = Math.min(refRaw.length, examRaw.length);
+                if (animData.count === 0) throw "No frames";
+
+                isLightModel = refRaw[0].length < 50;
+                const links = isLightModel ? mpLinks : rtmLinks;
+
+                // Preprocess Alignment
+                document.getElementById('loading-text').innerText = "Đang tối ưu hóa chuyển động...";
+                preprocess(refRaw, examRaw, links);
+
+                // Create Visuals
+                refSkeleton = createSkeleton(0x6366f1, links); // Indigo
+                examSkeleton = createSkeleton(0x22d3ee, links); // Cyan
+                rawSkeleton = createSkeleton(0xffffff, links); // White
+                rawSkeleton.group.visible = false;
+
+                document.getElementById('loading-overlay').classList.add('opacity-0');
+                setTimeout(() => document.getElementById('loading-overlay').remove(), 500);
+
+                // Setup Controls
+                document.getElementById('frame-slider').max = animData.count - 1;
+                document.getElementById('total-frame-lbl').innerText = formatTime(animData.count);
+
+                requestAnimationFrame(animate);
+            } catch (e) {
+                console.error(e);
+                document.getElementById('loading-text').innerText = "Lỗi: " + e;
+            }
+        }
+
+        function preprocess(refRaw, examRaw, links) {
+            const n = animData.count;
+            const kptCount = refRaw[0].length;
+            animData.ref = new Float32Array(n * kptCount * 3);
+            animData.exam = new Float32Array(n * kptCount * 3);
+            animData.aligned = new Float32Array(n * kptCount * 3);
+            animData.errors = new Float32Array(n * links.length);
+
+            for (let f = 0; f < n; f++) {
+                const P = refRaw[f];
+                const Q = examRaw[f];
+
+                // 1. Center P (Reference) around root
+                let pRootIdx = isLightModel ? 0 : 0; // Simplified
+                let pRoot = P[pRootIdx];
+
+                // 2. Kabsch Align Q to P
+                const align = MathUtils.kabsch(P, Q);
+
+                // Store ref (centered)
+                for (let i = 0; i < kptCount; i++) {
+                    animData.ref[(f * kptCount + i) * 3 + 0] = P[i][0] - align.pMean[0];
+                    animData.ref[(f * kptCount + i) * 3 + 1] = -(P[i][1] - align.pMean[1]);
+                    animData.ref[(f * kptCount + i) * 3 + 2] = P[i][2] - align.pMean[2];
+
+                    animData.exam[(f * kptCount + i) * 3 + 0] = Q[i][0] - align.qMean[0];
+                    animData.exam[(f * kptCount + i) * 3 + 1] = -(Q[i][1] - align.qMean[1]);
+                    animData.exam[(f * kptCount + i) * 3 + 2] = Q[i][2] - align.qMean[2];
+
+                    // Aligned Q
+                    let qc = [Q[i][0] - align.qMean[0], Q[i][1] - align.qMean[1], Q[i][2] - align.qMean[2]];
+                    let qa = [
+                        align.R[0][0] * qc[0] + align.R[0][1] * qc[1] + align.R[0][2] * qc[2],
+                        align.R[1][0] * qc[0] + align.R[1][1] * qc[1] + align.R[1][2] * qc[2],
+                        align.R[2][0] * qc[0] + align.R[2][1] * qc[1] + align.R[2][2] * qc[2]
+                    ];
+                    animData.aligned[(f * kptCount + i) * 3 + 0] = qa[0];
+                    animData.aligned[(f * kptCount + i) * 3 + 1] = -qa[1];
+                    animData.aligned[(f * kptCount + i) * 3 + 2] = qa[2];
+                }
+
+                // 3. Compute joint angle errors for Heatmap
+                for (let l = 0; l < links.length; l++) {
+                    const link = links[l];
+                    const p1 = P[link[0]], p2 = P[link[1]];
+                    const q1 = Q[link[0]], q2 = Q[link[1]];
+
+                    const vP = [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]];
+                    const vQ = [q2[0] - q1[0], q2[1] - q1[1], q2[2] - q1[2]];
+
+                    animData.errors[f * links.length + l] = computeAngle(vP, vQ);
+                }
+
+                if (f % 10 === 0) document.getElementById('loading-progress').style.width = (f / n * 100) + '%';
+            }
+        }
+
+        function computeAngle(v1, v2) {
+            const d1 = Math.sqrt(v1[0] ** 2 + v1[1] ** 2 + v1[2] ** 2);
+            const d2 = Math.sqrt(v2[0] ** 2 + v2[1] ** 2 + v2[2] ** 2);
+            if (d1 < 1e-6 || d2 < 1e-6) return 0;
+            const dot = v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
+            return Math.acos(Math.max(-1, Math.min(1, dot / (d1 * d2)))) * 180 / Math.PI;
+        }
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            const dt = now - playback.lastTime;
+            if (playback.playing && dt > (33 / playback.speed)) {
+                playback.lastTime = now;
+                playback.frame = (playback.frame + 1) % animData.count;
+                updateUI();
+            }
+
+            renderFrame(playback.frame);
+            renderer.render(scene, camera);
+        }
+
+        function renderFrame(f) {
+            const kptCount = animData.ref.length / (animData.count * 3);
+            const refOffset = f * kptCount * 3;
+            const linkCount = refSkeleton.segments.length;
+            const errOffset = f * linkCount;
+            const useHeatmap = document.getElementById('show-heatmap').checked;
+
+            // Update Ref
+            for (let i = 0; i < linkCount; i++) {
+                const { line, link } = refSkeleton.segments[i];
+                const p = line.geometry.attributes.position.array;
+                p[0] = animData.ref[refOffset + link[0] * 3 + 0];
+                p[1] = animData.ref[refOffset + link[0] * 3 + 1];
+                p[2] = animData.ref[refOffset + link[0] * 3 + 2];
+                p[3] = animData.ref[refOffset + link[1] * 3 + 0];
+                p[4] = animData.ref[refOffset + link[1] * 3 + 1];
+                p[5] = animData.ref[refOffset + link[1] * 3 + 2];
+                line.geometry.attributes.position.needsUpdate = true;
+            }
+
+            // Update Aligned Exam
+            for (let i = 0; i < linkCount; i++) {
+                const { line, link } = examSkeleton.segments[i];
+                const p = line.geometry.attributes.position.array;
+                p[0] = animData.aligned[refOffset + link[0] * 3 + 0];
+                p[1] = animData.aligned[refOffset + link[0] * 3 + 1];
+                p[2] = animData.aligned[refOffset + link[0] * 3 + 2];
+                p[3] = animData.aligned[refOffset + link[1] * 3 + 0];
+                p[4] = animData.aligned[refOffset + link[1] * 3 + 1];
+                p[5] = animData.aligned[refOffset + link[1] * 3 + 2];
+                line.geometry.attributes.position.needsUpdate = true;
+
+                if (useHeatmap) {
+                    const err = animData.errors[errOffset + i];
+                    if (err < 5) line.material.color.setHex(0x22c55e); // Green
+                    else if (err < 15) line.material.color.setHex(0xeab308); // Yellow
+                    else line.material.color.setHex(0xef4444); // Red
+                    line.material.opacity = 0.9;
+                } else {
+                    line.material.color.setHex(0x22d3ee); // Cyan
+                    line.material.opacity = 0.8;
+                }
+            }
+
+            // Update Raw Exam (Optional)
+            if (rawSkeleton.group.visible) {
+                for (let i = 0; i < linkCount; i++) {
+                    const { line, link } = rawSkeleton.segments[i];
+                    const p = line.geometry.attributes.position.array;
+                    p[0] = animData.exam[refOffset + link[0] * 3 + 0];
+                    p[1] = animData.exam[refOffset + link[0] * 3 + 1];
+                    p[2] = animData.exam[refOffset + link[0] * 3 + 2];
+                    p[3] = animData.exam[refOffset + link[1] * 3 + 0];
+                    p[4] = animData.exam[refOffset + link[1] * 3 + 1];
+                    p[5] = animData.exam[refOffset + link[1] * 3 + 2];
+                    line.geometry.attributes.position.needsUpdate = true;
+                }
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('frame-slider').value = playback.frame;
+            document.getElementById('slider-fill').style.width = (playback.frame / (animData.count - 1) * 100) + '%';
+            document.getElementById('current-frame-lbl').innerText = formatTime(playback.frame);
+        }
+
+        function formatTime(f) {
+            const sec = Math.floor(f / 30);
+            const ms = Math.floor((f % 30) * 33);
+            return `${sec}:${ms.toString().padStart(3, '0')}`;
+        }
+
+        // Event Handlers
+        document.getElementById('btn-play-pause').onclick = () => {
+            playback.playing = !playback.playing;
+            document.getElementById('play-icon').classList.toggle('hidden', playback.playing);
+            document.getElementById('pause-icon').classList.toggle('hidden', !playback.playing);
+        };
+        document.getElementById('frame-slider').oninput = (e) => {
+            playback.frame = parseInt(e.target.value);
+            playback.playing = false;
+            document.getElementById('play-icon').classList.remove('hidden');
+            document.getElementById('pause-icon').classList.add('hidden');
+            updateUI();
+        };
+        document.getElementById('speed-select').onchange = (e) => {
+            playback.speed = parseFloat(e.target.value);
+        };
+        document.getElementById('show-raw').onchange = (e) => {
+            rawSkeleton.group.visible = e.target.checked;
+        };
+        document.getElementById('btn-prev').onclick = () => {
+            playback.frame = (playback.frame - 1 + animData.count) % animData.count;
+            playback.playing = false;
+            updateUI();
+        };
+        document.getElementById('btn-next').onclick = () => {
+            playback.frame = (playback.frame + 1) % animData.count;
+            playback.playing = false;
+            updateUI();
+        };
+
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('pose-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

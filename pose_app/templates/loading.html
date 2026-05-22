@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Polling interval: 2 seconds -->
+    <meta http-equiv="refresh" content="2;url=/status/{{ job_id }}">
+    <title>Đang Xử Lý Mô Hình AI 3D...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+
+<body class="bg-slate-900 min-h-screen flex items-center justify-center font-sans text-slate-200">
+    <div
+        class="bg-slate-800 p-12 rounded-xl shadow-2xl border border-slate-700 text-center max-w-lg w-full relative overflow-hidden">
+
+        <!-- Interactive animated background glow -->
+        <div
+            class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 animate-[pulse_2s_ease-in-out_infinite]">
+        </div>
+
+        <div class="mb-8 relative">
+            <div class="absolute inset-0 bg-indigo-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
+            <svg class="animate-spin h-16 w-16 text-indigo-400 mx-auto relative z-10" xmlns="http://www.w3.org/2000/svg"
+                fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8a8 8 0 11-8 0z"></path>
+            </svg>
+        </div>
+
+        <h2 class="text-3xl font-extrabold text-white mb-3 tracking-tight">AI Đang Phân Tích</h2>
+        <p class="text-slate-400 text-lg mb-6 text-balance">Đang trích xuất các đặc trưng chuyển động sinh học 3D từ
+            video của bạn... Quá trình suy luận học sâu này được xử lý cục bộ. Trang sẽ tự động tải lại.</p>
+
+        <!-- Live Progress Bar -->
+        <div class="w-full bg-slate-700 rounded-full h-4 mb-2 shadow-inner overflow-hidden relative">
+            <!-- Render width dynamically based on Jinja variable -->
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-4 rounded-full transition-all duration-300 ease-out"
+                style="width: {% if progress is defined %}{{ progress }}{% else %}0{% endif %}%"></div>
+        </div>
+
+        <div class="flex justify-between items-center px-1">
+            <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">Đang Chạy RTMPose-3D</p>
+            <p class="text-sm text-indigo-300 font-bold font-mono">{% if progress is defined %}{{ progress }}{% else
+                %}0{% endif %}%</p>
+        </div>
+
+        <!-- Granular tracking -->
+        {% if detail is defined and detail %}
+        <div class="mt-6 text-left space-y-2 border-t border-slate-700/50 pt-4">
+            <p class="text-xs text-slate-400 font-medium mb-3">Trạng Thái Xử Lý Tuần Tự:</p>
+            {% for vtype, pct in detail.items() %}
+            <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-slate-300 truncate pr-4">Camera {{ vtype.replace('Reference', 'Gốc').replace('Exam ',
+                    'Đánh Giá ') }}</span>
+                <div class="flex items-center w-1/2">
+                    <div class="w-full bg-slate-700 rounded h-1.5 mr-3">
+                        <div class="bg-indigo-400 h-1.5 rounded" style="width: {{ pct }}%"></div>
+                    </div>
+                    <span class="text-slate-400 w-8 text-right">{{ pct }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>

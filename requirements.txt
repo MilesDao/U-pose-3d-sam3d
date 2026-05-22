@@ -1,0 +1,12 @@
+opencv-python
+mediapipe==0.10.14
+upose
+numpy
+Flask
+flask-cors
+werkzeug
+xtcocotools
+openmim
+matplotlib
+requests
+open3d

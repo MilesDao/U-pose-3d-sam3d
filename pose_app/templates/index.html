@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh Giá Tư Thế 3D AI</title>
+    <!-- Thêm Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .hidden {
+            display: none !important;
+        }
+    </style>
+
+</head>
+
+<body class="bg-slate-900 min-h-screen text-slate-200 font-sans p-4 lg:p-8">
+
+    <header class="max-w-[100rem] mx-auto flex justify-between items-center mb-8 pb-4 border-b border-slate-700/50">
+        <div>
+            <h1
+                class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 tracking-tight">
+                AI Phân Tích Tư Thế 3D
+            </h1>
+            <p class="text-slate-400 mt-1 text-sm">Hệ thống phân tích chuyển động sinh học độ chính xác cao</p>
+        </div>
+        {% if state != 'upload' %}
+        <a href="/"
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 shadow-lg text-slate-200 font-bold py-2 px-6 rounded-lg transition transform hover:-translate-y-0.5 text-sm">
+            Tạo Lượt Phân Tích Mới
+        </a>
+        {% endif %}
+    </header>
+
+    <main class="max-w-[100rem] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- CỘT TRÁI: KHU VỰC ĐẦU VÀO -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+
+            {% if state == 'upload' %}
+            <div class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700">
+                <h2 class="text-xl font-bold mb-6 text-slate-200 flex items-center">
+                    <span
+                        class="bg-indigo-500/20 text-indigo-400 px-2.5 py-1 rounded-md text-xs font-mono mr-3">1</span>
+                    Dữ Liệu Đầu Vào
+                </h2>
+
+                <form action="/upload" method="post" enctype="multipart/form-data" class="space-y-6">
+
+                    <!-- Reference Video -->
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Tải Lên Video Mẫu (Bản
+                            Gốc)</label>
+                        <input type="file" name="reference_video" accept="video/*" required
+                            class="block w-full text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 transition cursor-pointer">
+                    </div>
+
+                    <!-- Exam Mode Toggle -->
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                        <label class="block text-sm font-semibold text-slate-300 mb-3">Chế Độ Camera Người Tập</label>
+                        <div class="flex items-center space-x-6">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="camera_mode" value="single" checked
+                                    class="form-radio text-cyan-500 bg-slate-950 border-slate-600 focus:ring-cyan-500 h-4 w-4"
+                                    onchange="toggleMode()">
+                                <span class="ml-2 text-slate-300 text-sm font-medium">Một Camera</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="camera_mode" value="multi"
+                                    class="form-radio text-cyan-500 bg-slate-950 border-slate-600 focus:ring-cyan-500 h-4 w-4"
+                                    onchange="toggleMode()">
+                                <span class="ml-2 text-slate-300 text-sm font-medium">Nhiều Camera</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Single Camera Input -->
+                    <div id="single-cam-input" class="bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Tải Lên Video Người Tập</label>
+                        <input type="file" name="exam_video_single" accept="video/*"
+                            class="block w-full text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-cyan-600 file:text-white hover:file:bg-cyan-500 transition cursor-pointer">
+                    </div>
+
+                    <!-- Multi Camera Input -->
+                    <div id="multi-cam-input" class="hidden bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Tải Lên Nhiều Video Người
+                            Tập</label>
+                        <input type="file" name="exam_video_multi" accept="video/*" multiple
+                            class="block w-full text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-cyan-600 file:text-white hover:file:bg-cyan-500 transition cursor-pointer">
+                        <p class="text-xs text-slate-500 mt-2">Giữ Ctrl hoặc Cmd để chọn tới 3 tệp video.</p>
+                    </div>
+
+                    <!-- Model Complexity Slider -->
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                        <label class="block text-sm font-semibold text-slate-300 mb-3 flex justify-between">
+                            <span>Mô Hình AI (Tốc Độ vs Chi Tiết)</span>
+                            <span id="model-label" class="text-indigo-400 font-mono text-xs mt-0.5">Nặng</span>
+                        </label>
+                        <input type="range" name="model_complexity" min="0" max="3" value="3"
+                            class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                            oninput="updateModelLabel(this.value)">
+                        <div class="flex justify-between text-xs text-slate-500 mt-3 font-medium px-1">
+                            <span class="w-1/4 text-left">Siêu Nhẹ</span>
+                            <span class="w-1/4 text-center">Nhẹ</span>
+                            <span class="w-1/4 text-center">Vừa</span>
+                            <span class="w-1/4 text-right">Nặng</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit"
+                            class="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-indigo-500/20 focus:outline-none transition transform hover:-translate-y-0.5">
+                            Bắt Đầu Phân Tích
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% else %}
+            <!-- HIỂN THỊ CÁC VIDEO ĐÃ TẢI LÊN TRƯỚC ĐÓ Ở CỘT TRÁI -->
+            <div class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700">
+                <h2 class="text-xl font-bold mb-4 text-slate-200 flex items-center">
+                    <span
+                        class="bg-indigo-500/20 text-indigo-400 px-2.5 py-1 rounded-md text-xs font-mono mr-3">1</span>
+                    Dữ Liệu Đã Tải Lên
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- Reference Preview -->
+                    <div class="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden">
+                        <div
+                            class="bg-slate-800 px-3 py-2 text-xs font-medium text-slate-400 border-b border-slate-700 flex items-center justify-between">
+                            <span>Video Gốc </span>
+                            <span class="text-indigo-400">Tham Chiếu</span>
+                        </div>
+                        <!-- Using #t=0.001 to show first frame thumbnail -->
+                        <video src="{{ ref_url }}#t=0.001" controls
+                            class="w-full h-auto aspect-video object-cover bg-black"></video>
+                    </div>
+
+                    <!-- Exam Previews -->
+                    {% for url in exam_urls %}
+                    <div class="bg-slate-900 rounded-xl border border-slate-700 overflow-hidden">
+                        <div
+                            class="bg-slate-800 px-3 py-2 text-xs font-medium text-slate-400 border-b border-slate-700 flex items-center justify-between">
+                            <span>Video Đánh Giá </span>
+                            <span class="text-cyan-400">Góc {{ loop.index }}</span>
+                        </div>
+                        <video src="{{ url }}#t=0.001" controls
+                            class="w-full h-auto aspect-video object-cover bg-black"></video>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- CỘT PHẢI: KHU VỰC KẾT QUẢ / TIẾN TRÌNH -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+
+            {% if state == 'upload' %}
+
+            <!-- Empty state for Results pane -->
+            <div
+                class="bg-slate-800/50 p-8 rounded-2xl border border-dashed border-slate-700 flex flex-col items-center justify-center h-full min-h-[500px] text-center">
+                <div
+                    class="w-20 h-20 mb-6 rounded-full bg-slate-800 border-8 border-slate-900 flex items-center justify-center">
+                    <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-medium text-slate-400 mb-2">Chưa Có Dữ Liệu</h3>
+                <p class="text-slate-500 max-w-sm">Hãy tải video lên ở biểu mẫu bên trái để hệ thống bắt đầu quá trình
+                    trích xuất đặc trưng 3D.</p>
+            </div>
+
+            {% elif state == 'loading' %}
+
+            <!-- Loading state pane -->
+            <div
+                class="bg-slate-800 p-8 rounded-2xl shadow-xl border border-slate-700 flex flex-col items-center justify-center min-h-[600px] relative overflow-hidden">
+                <div
+                    class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-cyan-500 to-indigo-500 animate-[pulse_2s_ease-in-out_infinite]">
+                </div>
+
+                <div class="mb-10 relative">
+                    <div class="absolute inset-0 bg-cyan-500 rounded-full blur-xl opacity-10 animate-pulse"></div>
+                    <svg class="animate-spin h-20 w-20 text-cyan-400 mx-auto relative z-10"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8a8 8 0 11-8 0z"></path>
+                    </svg>
+                </div>
+
+                <h2 class="text-3xl font-extrabold text-white mb-4 tracking-tight">AI Đang Phân Tích</h2>
+                <p class="text-slate-400 text-lg mb-10 text-center max-w-md">Tiến trình xử lý song song mạng Neural
+                    Network cục bộ đang diễn ra trên GPU...</p>
+
+                <!-- Progress bar area -->
+                <div class="w-full max-w-md bg-slate-900 p-6 rounded-xl border border-slate-700 shadow-inner">
+                    <div class="w-full bg-slate-800 rounded-full h-3 mb-3 shadow-inner overflow-hidden relative">
+                        <div class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full rounded-full transition-all duration-300 ease-out"
+                            id="main-progress-bar"
+                            style="width: {% if progress is defined %}{{ progress }}{% else %}0{% endif %}%"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-6">
+                        <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold flex items-center">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse mr-2"></span>
+                            AI Engine Running
+                        </p>
+                        <p id="main-progress-text" class="text-lg text-cyan-300 font-bold font-mono">{% if progress is
+                            defined %}{{ progress }}{% else %}0{% endif %}%</p>
+                    </div>
+
+                    {% if detail is defined and detail %}
+                    <div class="space-y-3 border-t border-slate-700/50 pt-4">
+                        {% for vtype, pct in detail.items() %}
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-slate-300 truncate pr-4">Cam {{ vtype.replace('Reference',
+                                'Gốc').replace('Exam ', 'Đánh Giá ') }}</span>
+                            <div class="flex items-center w-3/5">
+                                <div class="w-full bg-slate-800 rounded h-1 mr-3 overflow-hidden">
+                                    <div class="bg-indigo-400 h-full rounded" style="width: {{ pct }}%"></div>
+                                </div>
+                                <span class="text-slate-400 w-8 text-right">{{ pct }}%</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% elif state == 'result' %}
+
+            <!-- Result Output Panes -->
+            <div
+                class="flex flex-col gap-6 w-full lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pr-1 custom-scrollbar">
+
+                <!-- Output A: Plotly 3D Skeletons -->
+                <div
+                    class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-200 flex items-center">
+                            <span
+                                class="bg-purple-500/20 px-2.5 py-1 rounded-md text-xs font-mono text-purple-400 mr-3">Phần
+                                1</span>
+                            Khung Xương 3D Không Gian (Kabsch Aligned)
+                        </h2>
+
+                        <div class="flex items-center space-x-3 mt-4 sm:mt-0">
+                            <div
+                                class="flex items-center space-x-2 bg-slate-900/50 px-3 py-1.5 rounded-lg border border-slate-700 text-[10px] font-bold uppercase tracking-wider">
+                                <span class="flex items-center text-indigo-400">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-indigo-500 mr-1.5 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>Mẫu
+                                </span>
+                                <span class="text-slate-600">|</span>
+                                <span class="flex items-center text-cyan-400">
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-cyan-400 mr-1.5 shadow-[0_0_8px_rgba(34,211,238,0.8)]"></span>Bạn
+                                    (Đã khớp)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="pose-container"
+                        class="w-full relative rounded-xl border border-slate-700/80 overflow-hidden bg-slate-950 shadow-inner"
+                        style="height: 500px;">
+                        <div id="loading-overlay-3d"
+                            class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm transition-opacity duration-500">
+                            <div
+                                class="w-10 h-10 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mb-4">
+                            </div>
+                            <p class="text-slate-500 text-sm">Đang tải và căn chỉnh dữ liệu 3D...</p>
+                        </div>
+                    </div>
+
+                    <!-- Optimized Playback Controls -->
+                    <div class="mt-4 bg-slate-900/50 p-4 rounded-xl border border-slate-700">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center space-x-3">
+                                <span id="current-frame-lbl"
+                                    class="text-[10px] font-mono text-slate-500 w-10">0:00</span>
+                                <div class="relative flex-grow h-4 flex items-center">
+                                    <input type="range" id="frame-slider" min="0" max="100" value="0"
+                                        class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                                </div>
+                                <span id="total-frame-lbl"
+                                    class="text-[10px] font-mono text-slate-500 w-10 text-right">0:00</span>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-1">
+                                    <button id="btn-prev"
+                                        class="p-1.5 text-slate-400 hover:text-white rounded-md transition"><svg
+                                            class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path
+                                                d="M8.445 14.832A1 1 0 0010 14V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
+                                            <path
+                                                d="M16.445 14.832A1 1 0 0018 14V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z" />
+                                        </svg></button>
+                                    <button id="btn-play-pause"
+                                        class="w-8 h-8 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-md transition active:scale-95">
+                                        <svg id="play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                        <svg id="pause-icon" class="hidden w-4 h-4" fill="currentColor"
+                                            viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5 0a1 1 0 012 0v4a1 1 0 11-2 0V8z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                    <button id="btn-next"
+                                        class="p-1.5 text-slate-400 hover:text-white rounded-md transition"><svg
+                                            class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                            <path
+                                                d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4z" />
+                                            <path
+                                                d="M12.555 5.168A1 1 0 0011 6v8a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4z" />
+                                        </svg></button>
+                                </div>
+
+                                <div class="flex items-center space-x-4">
+                                    <select id="speed-select"
+                                        class="bg-slate-800 border border-slate-700 text-[10px] rounded px-1.5 py-0.5 outline-none text-slate-300">
+                                        <option value="0.5">0.5x</option>
+                                        <option value="1" selected>1.0x</option>
+                                        <option value="2">2.0x</option>
+                                    </select>
+                                    <label class="flex items-center space-x-2 cursor-pointer group">
+                                        <input type="checkbox" id="show-heatmap" checked
+                                            class="form-checkbox text-indigo-500 rounded bg-slate-800 border-slate-600 w-3 h-3">
+                                        <span
+                                            class="text-[10px] font-bold text-slate-500 group-hover:text-slate-300 uppercase">Heatmap
+                                            Lỗi</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Output A: 2D Overlay Video -->
+                <div
+                    class="bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-700 relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 to-blue-500"></div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-200 flex items-center">
+                            <span
+                                class="bg-cyan-500/20 px-2.5 py-1 rounded-md text-xs font-mono text-cyan-400 mr-3">Phần
+                                2</span>
+                            Video Xem Lại (Web Optimised)
+                        </h2>
+                        {% if not output_video %}
+                        <span class="flex items-center text-xs text-cyan-400 animate-pulse">
+                            <svg class="w-3 h-3 mr-1 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8a8 8 0 11-8 0z">
+                                </path>
+                            </svg>
+                            Đang nén video...
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="aspect-w-16 aspect-h-9 bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center border border-slate-700/80 shadow-inner relative"
+                        style="min-height: 400px;">
+                        {% if output_video %}
+                        <video controls autoplay loop muted class="w-full h-auto max-h-[500px] object-contain">
+                            <source src="{{ output_video }}" type="video/mp4">
+                        </video>
+                        {% else %}
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mb-4">
+                            </div>
+                            <p class="text-slate-500 text-sm">Video đánh giá đang được chuyển đổi...</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add some custom scrollbar styling for the results area -->
+            <style>
+                .custom-scrollbar::-webkit-scrollbar {
+                    width: 6px;
+                }
+
+                .custom-scrollbar::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+
+                .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background-color: #334155;
+                    border-radius: 20px;
+                }
+            </style>
+
+            {% endif %}
+
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        function updateModelLabel(val) {
+            const labels = ['Siêu Nhẹ', 'Nhẹ', 'Vừa', 'Nặng'];
+            const doc = document.getElementById('model-label');
+            if (doc) doc.innerText = labels[val];
+        }
+
+        function toggleMode() {
+            const modeItem = document.querySelector('input[name="camera_mode"]:checked');
+            if (!modeItem) return;
+            const mode = modeItem.value;
+            if (mode === 'single') {
+                document.getElementById('single-cam-input').classList.remove('hidden');
+                document.getElementById('multi-cam-input').classList.add('hidden');
+            } else {
+                document.getElementById('single-cam-input').classList.add('hidden');
+                document.getElementById('multi-cam-input').classList.remove('hidden');
+            }
+        }
+
+        // --- Polling Logic ---
+        {% if state == 'loading' %}
+        let pollInterval = setInterval(() => {
+            fetch('/api/status/{{ job_id }}')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'completed') {
+                        clearInterval(pollInterval);
+                        window.location.href = '/status/{{ job_id }}';
+                    } else if (data.status === 'failed') {
+                        clearInterval(pollInterval);
+                        alert('Xử lý thất bại. Vui lòng thử lại.');
+                    } else if (data.status === 'processing') {
+                        // Update progress UI
+                        const detail = data.progress_detail || {};
+                        const vals = Object.values(detail);
+                        const avg = vals.length ? Math.floor(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+                        const pbar = document.getElementById('main-progress-bar');
+                        const ptext = document.getElementById('main-progress-text');
+                        if (pbar) pbar.style.width = avg + '%';
+                        if (ptext) ptext.innerText = avg + '%';
+                    }
+                }).catch(err => console.error(err));
+        }, 2000);
+        {% endif %}
+
+        // --- Output Check (Transcoding polling) ---
+        {% if state == 'result' and not output_video %}
+        let outPollInterval = setInterval(() => {
+            fetch('/api/status/{{ job_id }}')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.output_video) {
+                        clearInterval(outPollInterval);
+                        window.location.reload();
+                    }
+                }).catch(err => console.error(err));
+        }, 3000);
+        {% endif %}
+
+        // --- Three.js Logic ---
+        {% if state == 'result' %}
+        function initThreeJS() {
+            const container = document.getElementById('pose-container');
+            if (!container) return;
+
+            // Scene Setup
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x020617); // slate-950
+
+            // Camera
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 1.5, 4);
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            // Controls
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.set(0, 0, 0);
+            controls.update();
+
+            // Grid & Lights
+            const gridHelper = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
+            scene.add(gridHelper);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const rtmSkeletonLinks = [
+                [15, 13], [13, 11], [16, 14], [14, 12], [11, 12], [5, 11], [6, 12], [5, 6], [5, 7], [6, 8],
+                [7, 9], [8, 10], [1, 2], [0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [15, 17],
+                [15, 18], [15, 19], [16, 20], [16, 21], [16, 22], [91, 92], [92, 93], [93, 94], [94, 95], [91, 96],
+                [96, 97], [97, 98], [98, 99], [91, 100], [100, 101], [101, 102], [102, 103], [91, 104], [104, 105], [105, 106],
+                [106, 107], [91, 108], [108, 109], [109, 110], [110, 111], [112, 113], [113, 114], [114, 115], [115, 116], [112, 117],
+                [117, 118], [118, 119], [119, 120], [112, 121], [121, 122], [122, 123], [123, 124], [112, 125], [125, 126], [126, 127],
+                [127, 128], [112, 129], [129, 130], [130, 131], [131, 132]
+            ];
+
+            const mpSkeletonLinks = [
+                [11, 13], [13, 15], [15, 17], [15, 19], [15, 21], [17, 19], // Left arm
+                [12, 14], [14, 16], [16, 18], [16, 20], [16, 22], [18, 20], // Right arm
+                [11, 12], [23, 24], [11, 23], [12, 24], // Torso
+                [23, 25], [25, 27], [27, 29], [29, 31], [31, 27], // Left leg
+                [24, 26], [26, 28], [28, 30], [30, 32], [32, 28], // Right leg
+                [0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8], [9, 10] // Face
+            ];
+
+            let refBones = [];
+            let examBones = [];
+            let isLightModel = false;
+
+            function createSkeleton(colorHex, links) {
+                const bones = [];
+                const material = new THREE.LineBasicMaterial({ color: colorHex, linewidth: 2 });
+                for (let i = 0; i < links.length; i++) {
+                    const geometry = new THREE.BufferGeometry();
+                    const vertices = new Float32Array(6);
+                    geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+                    const line = new THREE.Line(geometry, material);
+                    scene.add(line);
+                    bones.push(line);
+                }
+                return bones;
+            }
+
+            let animRef = [];
+            let animExam = [];
+            let currentFrame = 0;
+            let lastDrawTime = 0;
+
+            fetch('/api/results/{{ job_id }}')
+                .then(r => r.json())
+                .then(data => {
+                    animRef = data.ref || [];
+                    animExam = data.exam || [];
+
+                    if (animRef.length > 0 && animRef[0].length < 50) isLightModel = true;
+                    else if (animExam.length > 0 && animExam[0].length < 50) isLightModel = true;
+
+                    const links = isLightModel ? mpSkeletonLinks : rtmSkeletonLinks;
+                    refBones = createSkeleton(0x3b82f6, links); // blue
+                    examBones = createSkeleton(0xef4444, links); // red
+
+                    if (animRef.length > 0) requestAnimationFrame(animate);
+                    else container.innerHTML = '<div class="flex items-center justify-center w-full h-full text-white">No 3D data</div>';
+                });
+
+            function getRoot(kpts) {
+                if (isLightModel && kpts.length > 24) {
+                    return [(kpts[23][0] + kpts[24][0]) / 2, (kpts[23][1] + kpts[24][1]) / 2, (kpts[23][2] + kpts[24][2]) / 2];
+                }
+                if (!isLightModel && kpts.length > 12 && kpts[11] && kpts[12] && (kpts[11].some(a => a != 0) || kpts[12].some(a => a != 0))) {
+                    return [(kpts[11][0] + kpts[12][0]) / 2, (kpts[11][1] + kpts[12][1]) / 2, (kpts[11][2] + kpts[12][2]) / 2];
+                }
+                if (kpts.length > 0) return [kpts[0][0], kpts[0][1], kpts[0][2]];
+                return [0, 0, 0];
+            }
+
+            const emaAlpha = 0.2; // Smoothing factor
+            let refEma = { val: null };
+            let examEma = { val: null };
+
+            function updateSkeleton(bones, kpts, esetRootRef) {
+                if (!kpts || kpts.length === 0) return;
+
+                let rawRoot = getRoot(kpts);
+                const doSmooth = document.getElementById('smooth-root')?.checked;
+                const doFuse = document.getElementById('fuse-hips')?.checked;
+
+                let root = rawRoot;
+                if (doSmooth) {
+                    if (esetRootRef.val === null) {
+                        esetRootRef.val = rawRoot;
+                    } else {
+                        esetRootRef.val = [
+                            esetRootRef.val[0] * (1 - emaAlpha) + rawRoot[0] * emaAlpha,
+                            esetRootRef.val[1] * (1 - emaAlpha) + rawRoot[1] * emaAlpha,
+                            esetRootRef.val[2] * (1 - emaAlpha) + rawRoot[2] * emaAlpha,
+                        ];
+                    }
+                    root = esetRootRef.val;
+                } else {
+                    esetRootRef.val = null; // reset if toggled off
+                }
+
+                const activeLinks = isLightModel ? mpSkeletonLinks : rtmSkeletonLinks;
+
+                let offX = doFuse ? root[0] : 0;
+                let offY = doFuse ? root[1] : 0;
+                let offZ = doFuse ? root[2] : 0;
+
+                for (let i = 0; i < activeLinks.length; i++) {
+                    const link = activeLinks[i];
+                    if (link[0] < kpts.length && link[1] < kpts.length) {
+                        const p1 = kpts[link[0]];
+                        const p2 = kpts[link[1]];
+                        const positions = bones[i].geometry.attributes.position.array;
+
+                        if (isLightModel) {
+                            positions[0] = p1[0] - offX;
+                            positions[1] = -(p1[1] - offY);
+                            positions[2] = -(p1[2] - offZ);
+                            positions[3] = p2[0] - offX;
+                            positions[4] = -(p2[1] - offY);
+                            positions[5] = -(p2[2] - offZ);
+                        } else {
+                            positions[0] = p1[0] - offX;
+                            positions[1] = -(p1[1] - offY);
+                            positions[2] = p1[2] - offZ;
+                            positions[3] = p2[0] - offX;
+                            positions[4] = -(p2[1] - offY);
+                            positions[5] = p2[2] - offZ;
+                        }
+
+                        bones[i].geometry.attributes.position.needsUpdate = true;
+                    } else {
+                        const positions = bones[i].geometry.attributes.position.array;
+                        positions.fill(0);
+                        bones[i].geometry.attributes.position.needsUpdate = true;
+                    }
+                }
+            }
+
+            function animate(now) {
+                requestAnimationFrame(animate);
+                controls.update();
+
+                if (now - lastDrawTime > 33) { // ~30fps
+                    lastDrawTime = now;
+                    if (currentFrame < animRef.length && currentFrame < animExam.length) {
+                        updateSkeleton(refBones, animRef[currentFrame], refEma);
+                        updateSkeleton(examBones, animExam[currentFrame], examEma);
+                        currentFrame++;
+                    } else {
+                        currentFrame = 0;
+                    }
+                }
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initThreeJS);
+        {% endif %}
+    </script>
+</body>
+
+</html>

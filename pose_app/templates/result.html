@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết Quả Đánh Giá Tự Thế Bằng AI</title>
+    <!-- Add Tailwind dark mode support -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+
+<body class="bg-slate-900 min-h-screen font-sans text-slate-100 p-8">
+    <div class="max-w-[90rem] mx-auto">
+
+        <header
+            class="flex justify-between items-center mb-8 bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700">
+            <div>
+                <h1
+                    class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400 tracking-tight">
+                    Hoàn Thành Phân Tích</h1>
+                <p class="text-slate-400 mt-2">So sánh các đặc trưng toán học của chuyển động sinh học 3D</p>
+            </div>
+            <a href="/"
+                class="bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/30 shadow-lg text-white font-bold py-3 px-6 rounded-xl transition transform hover:-translate-y-0.5">
+                Bắt Đầu Đánh Giá Lại
+            </a>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+
+            <!-- Output A: User Video Overlays -->
+            <div class="bg-slate-800 p-8 rounded-2xl shadow-xl border border-slate-700 relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 to-blue-500"></div>
+                <h2 class="text-2xl font-bold mb-6 text-slate-200 flex items-center">
+                    <span class="bg-slate-700 px-3 py-1 rounded-md text-sm font-mono text-cyan-400 mr-3">Phần A</span>
+                    Video Điểm Chuẩn 2D
+                </h2>
+
+                <div
+                    class="aspect-w-16 aspect-h-9 bg-slate-950 rounded-lg overflow-hidden flex items-center justify-center border border-slate-700 shadow-inner relative group-hover:border-cyan-500/50 transition">
+                    <video controls autoplay loop class="w-full h-auto max-h-[600px] object-contain">
+                        <!-- Play the transcoded H264 video so the browser can actually decode it -->
+                        <source src="{{ output_video }}" type="video/mp4">
+                        Trình duyệt của bạn không hỗ trợ thẻ video.
+                    </video>
+                </div>
+                <p class="text-sm mt-5 text-slate-400 leading-relaxed">
+                    Video trên hiển thị chuỗi hình ảnh gốc được ghi đè bằng các điểm kết quả từ mô hình ước lượng khung
+                    xương 2D. Hãy đảm bảo tất cả các khớp chính đang được theo dõi chính xác để có độ chuẩn xác 3D tốt
+                    nhất.
+                </p>
+            </div>
+
+            <!-- Output B: 3D Skeletons -->
+            <div class="bg-slate-800 p-8 rounded-2xl shadow-xl border border-slate-700 relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                    <h2 class="text-2xl font-bold text-slate-200 flex items-center">
+                        <span class="bg-slate-700 px-3 py-1 rounded-md text-sm font-mono text-purple-400 mr-3">Phần
+                            B</span>
+                        Khung Xương 3D Tương Tác
+                    </h2>
+
+                    <div
+                        class="flex space-x-4 mt-4 sm:mt-0 text-sm font-medium bg-slate-900/50 px-4 py-2 rounded-lg border border-slate-700">
+                        <span class="flex items-center text-blue-400">
+                            <span
+                                class="w-3 h-3 rounded-full bg-blue-500 mr-2 shadow-[0_0_8px_rgba(59,130,246,0.8)]"></span>
+                            Video Gốc
+                        </span>
+                        <span class="flex items-center text-red-400">
+                            <span
+                                class="w-3 h-3 rounded-full bg-red-500 mr-2 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+                            Người Tập
+                        </span>
+                    </div>
+                </div>
+
+                <!-- The Plotly HTML string is injected directly here -->
+                <div class="w-full relative rounded-lg border border-slate-700 overflow-hidden bg-slate-950 shadow-inner group-hover:border-purple-500/50 transition plotly-dark-override"
+                    style="height: 600px;">
+                    {{ plotly_html | safe }}
+                </div>
+
+                <p class="text-sm mt-5 text-slate-400 leading-relaxed">
+                    Các quỹ đạo khớp được căn chỉnh tại phần hông trọng tâm. Xoay, di chuyển và thu phóng đa chiều để
+                    xem sự khác biệt trong tư thế tập và dáng người từ nhiều góc nhìn không gian.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Override default Plotly white background to match dark mode -->
+    <style>
+        .plotly-dark-override .js-plotly-plot .plotly .bg {
+            fill: #020617 !important;
+            /* bg-slate-950 */
+        }
+
+        .plotly-dark-override .js-plotly-plot .plotly .nsewdrag,
+        .plotly-dark-override .js-plotly-plot .plotly .scroll-zoom {
+            background-color: transparent !important;
+        }
+    </style>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+# Large folders
+pose_app/outputs/
+pose_app/uploads/
+rtm_3d/rtm_env/
+rtm_3d/results_rtm3d/
+rtm_3d/results/
+rtm_3d/mmpose/
+
+# Models and heavy binaries
+*.pth
+*.onnx
+*.weights
+*.mp4
+*.avi
+*.mov
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+.env
+
+# IDEs and OS
+.vscode/
+.idea/
+.DS_Store
+.git (internal)
+
+graphify-out/
+
+.graphify_detect.json
+.graphify_ast.json

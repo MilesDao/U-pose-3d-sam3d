@@ -1,0 +1,8 @@
+nohup: ignoring input
+INFO:     Started server process [1151962]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://10.1.6.52:8008 (Press CTRL+C to quit)
+INFO:     10.2.3.10:57021 - "GET /uploads/159532bf-a0e7-4e5d-aa4b-037f89b3e575_exam_1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     10.2.3.10:60735 - "GET /uploads/159532bf-a0e7-4e5d-aa4b-037f89b3e575_ref.mp4 HTTP/1.1" 206 Partial Content
+INFO:     10.2.3.10:57747 - "GET /uploads/159532bf-a0e7-4e5d-aa4b-037f89b3e575_exam_1.mp4 HTTP/1.1" 206 Partial Content
