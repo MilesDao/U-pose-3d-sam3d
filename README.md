@@ -5,7 +5,7 @@ An AI-powered **3D motion tracking system** that extracts poses from video and *
 
 ## Demo
 
-<video src="demo.mp4" width="100%" controls></video>
+![Demo](demo.gif)
 
 ## Overview
 
@@ -46,14 +46,6 @@ Upose3d-sam3d/
 └── sam-3d-body/                   # SAM 3D Body submodule (Facebook Research)
 ```
 
-## Output Videos (`videos/`)
-
-| File | Description |
-|------|-------------|
-| `origin2.mp4` | Original input video |
-| `output_animation_front.mp4` | Avatar recording — front camera |
-| `output_animation_left.mp4` | Avatar recording — left camera |
-| `output_animation_right.mp4` | Avatar recording — right camera |
 
 ## Installation
 
