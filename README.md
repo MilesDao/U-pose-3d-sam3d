@@ -1,6 +1,11 @@
-# điều-lệnh-win — AI 3D Motion Tracking & Avatar Animation Pipeline
+
+# Upose3d-sam3d — AI 3D Motion Tracking & Avatar Animation Pipeline
 
 An AI-powered **3D motion tracking system** that extracts poses from video and **streams them to Unity** for real-time avatar animation with multi-angle recording.
+
+## Demo
+
+<video src="demo.mp4" width="100%" controls></video>
 
 ## Overview
 
@@ -14,7 +19,7 @@ Input video → Pose estimation (MediaPipe / RTMPose3D / SAM 3D Body)
 ## Project Structure
 
 ```
-dieu-lenh-win/
+Upose3d-sam3d/
 ├── run_pipeline.py                # Main pipeline: headless Unity + pose stream + recording
 ├── extract_all.py                 # Batch-sends videos to remote pose extraction API
 ├── visualize_interactive.py       # Interactive 3D skeleton visualization
